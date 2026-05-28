@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SCADA — Supervision Pompe AE300</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══ HEADER ═══ -->
+  <header>
+    <h1>🏭 Supervision Pompe</h1>
+    <div id="connexion-status" class="badge offline">⛔ ESP32 Hors ligne</div>
+  </header>
+
+  <!-- ═══ INDICATEURS ═══ -->
+  <section class="indicateurs">
+
+    <div class="carte" id="carte-etat">
+      <span class="label">ÉTAT</span>
+      <span class="valeur" id="val-etat">--</span>
+    </div>
+
+    <div class="carte">
+      <span class="label">FRÉQUENCE</span>
+      <span class="valeur"><span id="val-freq">--</span> Hz</span>
+    </div>
+
+    <div class="carte">
+      <span class="label">COURANT</span>
+      <span class="valeur"><span id="val-courant">--</span> A</span>
+    </div>
+
+    <div class="carte">
+      <span class="label">TENSION</span>
+      <span class="valeur"><span id="val-tension">--</span> V</span>
+    </div>
+
+    <div class="carte" id="carte-defaut">
+      <span class="label">CODE DÉFAUT</span>
+      <span class="valeur" id="val-defaut">--</span>
+      <span class="desc-defaut" id="desc-defaut"></span>
+    </div>
+
+  </section>
+
+  <!-- ═══ COMMANDES ═══ -->
+  <section class="commandes">
+    <button id="btn-start" onclick="sendCommand('START')">▶ START</button>
+    <button id="btn-stop"  onclick="sendCommand('STOP')">⏹ STOP</button>
+    <button id="btn-reset" onclick="sendReset()">⚠ RESET</button>
+  </section>
+
+  <!-- ═══ RÉGLAGE FRÉQUENCE ═══ -->
+  <section class="frequence-panel">
+    <h2>⚙️ Consigne fréquence</h2>
+    <div class="freq-controle">
+      <div class="freq-valeur-affichage">
+        <span id="freq-affichage">0.0</span>
+        <span class="freq-unite">Hz</span>
+        <span id="freq-pct">0 %</span>
+      </div>
+      <input
+        type="range"
+        id="freq-slider"
+        min="0" max="5000" value="0" step="50"
+        oninput="updateSlider(this.value)"
+      />
+      <div class="freq-labels">
+        <span>0 Hz</span>
+        <span>25 Hz</span>
+        <span>50 Hz</span>
+      </div>
+      <button id="btn-freq" onclick="appliquerFrequence()">⚡ Appliquer</button>
+    </div>
+  </section>
+
+  <!-- ═══ HISTORIQUE MESURES ═══ -->
+  <section class="historique-panel">
+    <div class="histo-header">
+      <h2>📊 Historique des mesures</h2>
+      <button id="btn-clear" onclick="clearHistorique()">🗑 Effacer</button>
+    </div>
+    <div class="table-wrapper">
+      <table id="histo-table">
+        <thead>
+          <tr>
+            <th>Temps</th>
+            <th>Fréq. (Hz)</th>
+            <th>Courant (A)</th>
+            <th>Tension (V)</th>
+          </tr>
+        </thead>
+        <tbody id="histo-body">
+          <tr>
+            <td colspan="4" class="histo-vide">
+              Aucune mesure — démarrez la pompe
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="histo-info">
+      Enregistrement toutes les 5s · 50 points max · rafraîchissement auto
+    </p>
+  </section>
+
+  <!-- ═══ LOGS ═══ -->
+  <section class="logs">
+    <h2>📋 Journal des événements</h2>
+    <ul id="liste-logs"></ul>
+  </section>
+
+  <footer>
+    <p>ESP32 AE300-01 · 0.75 kW · Modbus RTU · SCADA Web</p>
+  </footer>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
